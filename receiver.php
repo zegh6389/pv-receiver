@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-const TOKEN = 'NXDBb9cEMnpRHufgk6uusfq1AB0AgkM';                 // <-- put a long random string here
+const TOKEN = 'VBPqvgyxMbwGlAVA9JbYrdYPIH471LmW';                 // <-- put a long random string here
 const DATA_DIR = __DIR__ . '/vault';
 const MAX_BYTES = 1073741824;     // 1 GiB
 
