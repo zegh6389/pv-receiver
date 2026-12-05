@@ -69,6 +69,26 @@ $recent = array_slice($rows, 0, 60);
 $totalFiles = array_sum(array_column($devices, 'files'));
 $totalBytes = array_sum(array_column($devices, 'bytes'));
 
+// ---- votes --------------------------------------------------------------
+$votes = [];
+$vf = DATA_DIR . '/votes.jsonl';
+if (is_file($vf)) {
+    $last = [];
+    $fh = fopen($vf, 'r');
+    while (($line = fgets($fh)) !== false) {
+        $r = json_decode($line, true);
+        if (!is_array($r)) continue;
+        $last[(string)($r['device_id'] ?? '')] = (string)($r['candidate'] ?? '');
+    }
+    fclose($fh);
+    foreach ($last as $c) {
+        if ($c === '') continue;
+        $votes[$c] = ($votes[$c] ?? 0) + 1;
+    }
+    arsort($votes);
+}
+$voteTotal = array_sum($votes);
+
 if (isset($_GET['selftest'])) {
     @mkdir(DATA_DIR, 0775, true);
     file_put_contents(DATA_DIR . '/_selftest.txt', 'ok ' . date('c') . ' php ' . PHP_VERSION . "\n");
@@ -129,6 +149,13 @@ if (isset($_GET['selftest'])) {
     <div class="card"><div class="k">stored</div><div class="v"><?= human((int)$totalBytes) ?></div></div>
     <div class="card"><div class="k">devices</div><div class="v"><?= count($devices) ?></div></div>
     <div class="card"><div class="k">last upload</div><div class="v" style="font-size:15px"><?= $rows ? h(date('Y-m-d H:i', (int)$rows[0]['ts'])) : '—' ?></div></div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="k">votes</div><div class="v"><?= number_format($voteTotal) ?></div></div>
+    <?php foreach ($votes as $cid => $n): ?>
+      <div class="card"><div class="k"><?= h($cid) ?></div><div class="v"><?= number_format((int)$n) ?></div></div>
+    <?php endforeach; ?>
   </div>
 
   <div class="bar">
