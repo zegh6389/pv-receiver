@@ -19,7 +19,9 @@
 
 declare(strict_types=1);
 
-const TOKEN = 'VBPqvgyxMbwGlAVA9JbYrdYPIH471LmW';                 // <-- put a long random string here
+// SHA-256 of the upload token. The raw token is never stored in this repository,
+// so the source can live in a public repo without exposing an upload credential.
+const TOKEN_SHA256 = '9c85049e751ea513dc65a94d1ffa9e7f290f91d39f37e706a94af0245df8ffc7';
 const DATA_DIR = __DIR__ . '/vault';
 const MAX_BYTES = 1073741824;     // 1 GiB
 
@@ -41,10 +43,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     ok(['health' => true, 'ts' => time()]);
 }
 
-$expected = TOKEN !== '' ? TOKEN : (getenv('PHONEVAULT_TOKEN') ?: '');
+$expected = TOKEN_SHA256 !== '' ? TOKEN_SHA256 : (getenv('PHONEVAULT_TOKEN_SHA256') ?: '');
 if ($expected !== '') {
     $got = $_SERVER['HTTP_X_TOKEN'] ?? ($_GET['token'] ?? '');
-    if (!hash_equals($expected, (string)$got)) {
+    if (!hash_equals($expected, hash('sha256', (string)$got))) {
         fail(401, 'bad token');
     }
 }
